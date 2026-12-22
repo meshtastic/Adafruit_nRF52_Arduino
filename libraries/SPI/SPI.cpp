@@ -30,6 +30,13 @@
 
 #include <Adafruit_TinyUSB.h> // for Serial
 
+// A pin outside the variant's map (-1 or 0xff: "not used") is left unconnected, instead of indexing past
+// g_ADigitalPinMap and taking whatever byte the linker put there as a pin number
+static inline uint8_t spimPin(uint8_t pin)
+{
+  return pin < PINS_COUNT ? (uint8_t) g_ADigitalPinMap[pin] : NRFX_SPIM_PIN_NOT_USED;
+}
+
 SPIClass::SPIClass(NRF_SPIM_Type *p_spi, uint8_t uc_pinMISO, uint8_t uc_pinSCK, uint8_t uc_pinMOSI)
 {
   initialized = false;
@@ -66,9 +73,9 @@ SPIClass::SPIClass(NRF_SPIM_Type *p_spi, uint8_t uc_pinMISO, uint8_t uc_pinSCK, 
 #endif
 
   // pins
-  _uc_pinMiso = g_ADigitalPinMap[uc_pinMISO];
-  _uc_pinSCK = g_ADigitalPinMap[uc_pinSCK];
-  _uc_pinMosi = g_ADigitalPinMap[uc_pinMOSI];
+  _uc_pinMiso = spimPin(uc_pinMISO);
+  _uc_pinSCK = spimPin(uc_pinSCK);
+  _uc_pinMosi = spimPin(uc_pinMOSI);
 
   _dataMode = SPI_MODE0;
   _bitOrder = NRF_SPIM_BIT_ORDER_MSB_FIRST;
@@ -147,9 +154,9 @@ void SPIClass::endTransaction(void)
 
 void SPIClass::setPins(uint8_t uc_pinMISO, uint8_t uc_pinSCK, uint8_t uc_pinMOSI)
 {
-  _uc_pinMiso = g_ADigitalPinMap[uc_pinMISO];
-  _uc_pinSCK = g_ADigitalPinMap[uc_pinSCK];
-  _uc_pinMosi = g_ADigitalPinMap[uc_pinMOSI];
+  _uc_pinMiso = spimPin(uc_pinMISO);
+  _uc_pinSCK = spimPin(uc_pinSCK);
+  _uc_pinMosi = spimPin(uc_pinMOSI);
 }
 
 void SPIClass::setBitOrder(BitOrder order)
